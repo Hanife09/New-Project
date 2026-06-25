@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projektplaner</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    background-color: #f4f4f4;
+}
+
+h1, h2 {
+    color: #333;
+}
+
+.section {
+    background: white;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 5px rgba(0,0,0,0.1);
+}
+
+input, textarea {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+}
+
+button {
+    padding: 8px 15px;
+    background: #0078ff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #005ecc;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    background: #e8e8e8;
+    margin: 5px 0;
+    padding: 8px;
+    border-radius: 5px;
+}
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+}
+
+.day {
+    background: white;
+    border: 1px solid #ccc;
+    min-height: 80px;
+    padding: 5px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.day:hover {
+    background: #eef5ff;
+}
+
+.day-number {
+    font-weight: bold;
+}
+
+.note {
+    font-size: 12px;
+    margin-top: 5px;
+    color: #555;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Projektplaner</h1>
+
+<div class="section">
+    <h2>Neues Projekt</h2>
+
+    <input type="text" id="projectName" placeholder="Projektname">
+
+    <textarea id="projectDescription"
+        placeholder="Projektbeschreibung"></textarea>
+
+    <button onclick="addProject()">Projekt hinzufügen</button>
+
+    <ul id="projectList"></ul>
+</div>
+
+<div class="section">
+    <h2>Monatskalender</h2>
+    <div id="calendar" class="calendar"></div>
+</div>
+
+<div class="section">
+    <h2>Gelesene Bücher</h2>
+
+    <input type="text" id="bookInput"
+        placeholder="Buchtitel eingeben">
+
+    <button onclick="addBook()">Buch hinzufügen</button>
+
+    <ul id="bookList"></ul>
+</div>
+
+<script>
+// Projekte
+function addProject() {
+    const name = document.getElementById("projectName").value;
+    const description = document.getElementById("projectDescription").value;
+
+    if(name.trim() === "") return;
+
+    const li = document.createElement("li");
+    li.innerHTML =
+        "<strong>" + name + "</strong><br>" + description;
+
+    document.getElementById("projectList").appendChild(li);
+
+    document.getElementById("projectName").value = "";
+    document.getElementById("projectDescription").value = "";
+}
+
+// Bücher
+function addBook() {
+    const book = document.getElementById("bookInput").value;
+
+    if(book.trim() === "") return;
+
+    const li = document.createElement("li");
+    li.textContent = book;
+
+    document.getElementById("bookList").appendChild(li);
+
+    document.getElementById("bookInput").value = "";
+}
+
+// Kalender
+const calendar = document.getElementById("calendar");
+
+for(let day = 1; day <= 31; day++) {
+    const dayBox = document.createElement("div");
+    dayBox.className = "day";
+
+    const savedNote =
+        localStorage.getItem("day_" + day) || "";
+
+    dayBox.innerHTML =
+        `<div class="day-number">${day}</div>
+         <div class="note">${savedNote}</div>`;
+
+    dayBox.onclick = function() {
+        const note = prompt(
+            "Eintrag für Tag " + day,
+            savedNote
+        );
+
+        if(note !== null) {
+            localStorage.setItem("day_" + day, note);
+            dayBox.querySelector(".note").textContent = note;
+        }
+    };
+
+    calendar.appendChild(dayBox);
+}
+</script>
+
+</body>
+</html>
